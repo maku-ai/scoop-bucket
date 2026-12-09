@@ -1,0 +1,72 @@
+name: Update manifest
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version tag (e.g. v1.16.21)"
+        required: true
+      sha_windows_amd64:
+        description: "SHA256 for windows-amd64 archive"
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Update manifest
+        env:
+          VERSION: ${{ inputs.version }}
+          SHA_WINDOWS: ${{ inputs.sha_windows_amd64 }}
+        run: |
+          BARE_VERSION="${VERSION#v}"
+          cat > bucket/maku.json << 'TEMPLATE'
+          {
+            "version": "BARE_VERSION_PLACEHOLDER",
+            "description": "Maku CLI: run AI apps, manage skills, connect MCP servers",
+            "homepage": "https://maku.ai",
+            "license": "MIT",
+            "architecture": {
+              "64bit": {
+                "url": "URL_PLACEHOLDER",
+                "hash": "SHA_PLACEHOLDER"
+              }
+            },
+            "pre_install": "Get-ChildItem \"$dir\\inferencesh-cli-*.exe\" | Rename-Item -NewName maku.exe",
+            "bin": [
+              "maku.exe",
+              ["maku.exe", "belt"],
+              ["maku.exe", "infsh"],
+              ["maku.exe", "inferencesh"]
+            ],
+            "checkver": {
+              "url": "https://dist.maku.ai/cli/manifest.json",
+              "jsonpath": "$.version",
+              "regex": "v?([\\d.]+)"
+            },
+            "autoupdate": {
+              "architecture": {
+                "64bit": {
+                  "url": "https://dist.maku.ai/cli/v$version/inferencesh-cli-v$version-windows-amd64.zip"
+                }
+              }
+            }
+          }
+          TEMPLATE
+          sed -i "s|BARE_VERSION_PLACEHOLDER|$BARE_VERSION|" bucket/maku.json
+          sed -i "s|URL_PLACEHOLDER|https://dist.maku.ai/cli/${VERSION}/inferencesh-cli-${VERSION}-windows-amd64.zip|" bucket/maku.json
+          sed -i "s|SHA_PLACEHOLDER|$SHA_WINDOWS|" bucket/maku.json
+          python3 -m json.tool bucket/maku.json > /dev/null
+
+      - name: Commit and push
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add bucket/maku.json
+          git commit -m "maku ${{ inputs.version }}"
+          git push origin HEAD:main
