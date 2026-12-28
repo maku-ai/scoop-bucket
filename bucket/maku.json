@@ -1,12 +1,12 @@
 {
-  "version": "1.32.9",
+  "version": "1.32.10",
   "description": "Maku CLI: run AI apps, manage skills, connect MCP servers",
   "homepage": "https://maku.ai",
   "license": "MIT",
   "architecture": {
     "64bit": {
-      "url": "https://dist.maku.ai/cli/v1.32.9/inferencesh-cli-v1.32.9-windows-amd64.zip",
-      "hash": "35019cd00bd086bc1fabef3da246f1c7ccafd16d21349c0479211f89a3437090"
+      "url": "https://dist.maku.ai/cli/v1.32.10/inferencesh-cli-v1.32.10-windows-amd64.zip",
+      "hash": "0798206df8331fa37245ab2b75961a0679e66564f4d831054f93b6be108372cb"
     }
   },
   "pre_install": "Get-ChildItem \"$dir\\inferencesh-cli-*.exe\" | Rename-Item -NewName maku.exe",
